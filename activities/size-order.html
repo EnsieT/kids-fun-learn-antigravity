@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Size Order 📏 Kids Fun Learn</title>
+<meta name="description" content="Tap objects in order from smallest to biggest or biggest to smallest. Builds early math and comparison skills for ages 4-6."/>
+<meta property="og:title" content="Size Order 📏 Kids Fun Learn"/>
+<meta property="og:description" content="Tap objects in order from smallest to biggest or biggest to smallest. Fun math game for ages 4-6."/>
+<meta property="og:type" content="website"/>
+<meta name="theme-color" content="#FFD700"/>
+<link rel="stylesheet" href="../css/style.css"/>
+<style>
+  .size-arena {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 8px 16px 24px;
+    text-align: center;
+  }
+
+  .mode-badge {
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: 900;
+    margin-bottom: 12px;
+    color: #fff;
+    background: linear-gradient(135deg, #00897B, #26A69A);
+    box-shadow: 0 3px 10px rgba(0, 137, 123, 0.28);
+  }
+  .mode-badge.desc {
+    background: linear-gradient(135deg, #F57C00, #FFB300);
+  }
+
+  .slots-row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-height: 118px;
+    padding: 14px;
+    background: #fff;
+    border: 3px solid #B2DFDB;
+    border-radius: 24px;
+    box-shadow: 0 4px 16px rgba(0, 137, 123, 0.1);
+  }
+
+  .size-slot {
+    width: 90px;
+    height: 92px;
+    border: 3px dashed #80CBC4;
+    border-radius: 18px;
+    background: #E0F2F1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: transform 0.25s, border-color 0.25s, background 0.25s;
+  }
+  .size-slot.filled {
+    border-style: solid;
+    border-color: #4CAF50;
+    background: #E8F5E9;
+    animation: popIn 0.35s ease;
+  }
+  .size-slot .slot-num {
+    font-size: 1rem;
+    font-weight: 900;
+    color: #00796B;
+  }
+  .size-slot.filled .slot-num {
+    font-size: 0.72rem;
+    color: #2E7D32;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.7); }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  .options-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px auto 12px;
+  }
+  .options-divider::before,
+  .options-divider::after {
+    content: '';
+    flex: 1;
+    height: 3px;
+    background: repeating-linear-gradient(90deg, #00897B 0 8px, transparent 8px 14px);
+    border-radius: 3px;
+  }
+  .options-divider-label {
+    background: #00897B;
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 800;
+    padding: 4px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .options-tray {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 16px 12px;
+    background: #E0F2F1;
+    border: 3px dashed #4DB6AC;
+    border-radius: 24px;
+    min-height: 128px;
+  }
+
+  .size-option {
+    width: 100px;
+    height: 100px;
+    background: #fff;
+    border: 3px solid #80CBC4;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: transform 0.15s, border-color 0.2s, opacity 0.25s;
+    user-select: none;
+    line-height: 1;
+  }
+  .size-option:hover:not(:disabled) {
+    transform: translateY(-4px) scale(1.06);
+    border-color: #00897B;
+  }
+  .size-option:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+  .size-option.wrong {
+    border-color: #F44336;
+    background: #FFEBEE;
+    animation: shake 0.45s;
+  }
+  .size-option.used {
+    opacity: 0.22;
+    pointer-events: none;
+    transform: scale(0.9);
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+<header class="activity-header">
+  <button class="back-btn" onclick="goHome()" aria-label="Go Home">🏠</button>
+  <h1>📏 Size Order</h1>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill"></div></div>
+  <span class="score-display" id="score-display">0/5</span>
+</header>
+
+<div id="langSelector" class="language-selector">
+  <button class="lang-btn" data-lang="en">🇬🇧 En</button>
+  <button class="lang-btn" data-lang="hi">🇮🇳 हि</button>
+  <button class="lang-btn" data-lang="gu">🇮🇳 ગુ</button>
+</div>
+
+<div id="game-area">
+  <div class="question-area">
+    <p class="question-text" id="question-text">Tap smallest to biggest!</p>
+    <button class="hear-btn" onclick="hearAgain()" aria-label="Listen">🔊</button>
+  </div>
+
+  <div id="feedback-banner" class="feedback-banner"></div>
+
+  <div class="size-arena">
+    <div class="mode-badge" id="mode-badge">Small → Big</div>
+
+    <div class="slots-row" id="slots-row" aria-label="Ordered slots"></div>
+
+    <div class="options-divider" role="separator">
+      <span class="options-divider-label" id="divider-label">👇 Tap the next size</span>
+    </div>
+
+    <div class="options-tray" id="options-tray" aria-label="Items to sort"></div>
+  </div>
+</div>
+
+<div id="completion-screen" class="completion-screen">
+  <div class="completion-stars" id="completion-stars"></div>
+  <div class="completion-title" id="completion-title"></div>
+  <div class="completion-score" id="completion-score"></div>
+  <div class="completion-best" id="completion-best"></div>
+  <button class="play-again-btn" onclick="initGame()">🔄 Play Again</button>
+</div>
+
+<script src="../js/common.js"></script>
+<script>
+const THEMES = [
+  { emoji: '🐘', en: 'Elephants', hi: 'हाथी', gu: 'હાથી' },
+  { emoji: '🍎', en: 'Apples', hi: 'सेब', gu: 'સફરજન' },
+  { emoji: '🌳', en: 'Trees', hi: 'पेड़', gu: 'ઝાડ' },
+  { emoji: '⭐', en: 'Stars', hi: 'तारे', gu: 'તારા' },
+  { emoji: '🐟', en: 'Fish', hi: 'मछली', gu: 'માછલી' },
+  { emoji: '🚀', en: 'Rockets', hi: 'रॉकेट', gu: 'રોકેટ' },
+  { emoji: '⚽', en: 'Balls', hi: 'गेंद', gu: 'દડા' },
+  { emoji: '🌻', en: 'Flowers', hi: 'फूल', gu: 'ફૂલ' },
+  { emoji: '🏠', en: 'Houses', hi: 'घर', gu: 'ઘર' },
+  { emoji: '🦆', en: 'Ducks', hi: 'बत्तख', gu: 'બતક' }
+];
+
+const PROMPT_ASC = {
+  en: 'Tap smallest to biggest!',
+  hi: 'सबसे छोटे से सबसे बड़ा चुनो!',
+  gu: 'સૌથી નાનાથી સૌથી મોટું પસંદ કરો!'
+};
+const PROMPT_DESC = {
+  en: 'Tap biggest to smallest!',
+  hi: 'सबसे बड़े से सबसे छोटा चुनो!',
+  gu: 'સૌથી મોટાથી સૌથી નાનું પસંદ કરો!'
+};
+
+const TOTAL_ROUNDS = 5;
+const FONT_SIZES_3 = ['1.5rem', '2.7rem', '4.1rem'];
+const FONT_SIZES_4 = ['1.25rem', '2.1rem', '3.05rem', '4.1rem'];
+
+let rounds = [];
+let roundIdx = 0;
+let currentMode = 'asc';
+let currentTheme = null;
+let expectedOrder = [];
+let placedItems = [];
+let optionItems = [];
+let mistakes = 0;
+let mistakeThisRound = false;
+let isLocked = false;
+let pendingTimer = null;
+
+function hearAgain() {
+  speak(currentMode === 'asc' ? PROMPT_ASC : PROMPT_DESC);
+}
+
+function renderLabels() {
+  const prompt = currentMode === 'asc' ? PROMPT_ASC : PROMPT_DESC;
+  document.getElementById('question-text').textContent = t(prompt);
+  const badge = document.getElementById('mode-badge');
+  badge.className = 'mode-badge' + (currentMode === 'desc' ? ' desc' : '');
+  badge.textContent = currentMode === 'asc'
+    ? t({en:'Small → Big', hi:'छोटा → बड़ा', gu:'નાનું → મોટું'})
+    : t({en:'Big → Small', hi:'बड़ा → छोटा', gu:'મોટું → નાનું'});
+  document.getElementById('divider-label').textContent = t({
+    en:'👇 Tap the next one',
+    hi:'👇 अगला आकार चुनो',
+    gu:'👇 આગળનું કદ પસંદ કરો'
+  });
+}
+
+function renderSlots() {
+  const row = document.getElementById('slots-row');
+  row.innerHTML = '';
+  for (let i = 0; i < expectedOrder.length; i++) {
+    const slot = document.createElement('div');
+    const placed = placedItems[i];
+    slot.className = 'size-slot' + (placed ? ' filled' : '');
+    if (placed) {
+      slot.innerHTML = `<span style="font-size:${placed.fontSize};line-height:1">${currentTheme.emoji}</span><span class="slot-num">${i + 1}</span>`;
+    } else {
+      slot.innerHTML = `<span class="slot-num">${i + 1}</span>`;
+    }
+    row.appendChild(slot);
+  }
+}
+
+function renderOptions() {
+  const tray = document.getElementById('options-tray');
+  tray.innerHTML = '';
+  optionItems.forEach(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'size-option' + (item.used ? ' used' : '');
+    btn.setAttribute('aria-label', `${t(currentTheme)} size ${item.rank + 1}`);
+    btn.innerHTML = `<span style="font-size:${item.fontSize}">${currentTheme.emoji}</span>`;
+    btn.addEventListener('click', () => handlePick(item, btn));
+    tray.appendChild(btn);
+  });
+}
+
+function onLanguageChange() {
+  renderLabels();
+  hearAgain();
+}
+
+function initGame() {
+  if (pendingTimer) { clearTimeout(pendingTimer); pendingTimer = null; }
+  document.getElementById('completion-screen').classList.remove('show');
+  const gameArea = document.getElementById('game-area');
+  gameArea.classList.remove('hidden');
+  gameArea.style.filter = '';
+  hideFeedback();
+
+  rounds = shuffle(THEMES).slice(0, TOTAL_ROUNDS);
+  roundIdx = 0;
+  mistakes = 0;
+  isLocked = false;
+  updateProgress(0, TOTAL_ROUNDS);
+  loadRound();
+}
+
+function loadRound() {
+  if (roundIdx >= TOTAL_ROUNDS) {
+    showCompletion('size-order', mistakes, TOTAL_ROUNDS);
+    return;
+  }
+  isLocked = false;
+  mistakeThisRound = false;
+  currentTheme = rounds[roundIdx];
+  currentMode = roundIdx % 2 === 0 ? 'asc' : 'desc';
+  const count = roundIdx < 2 ? 3 : 4;
+  const fontSizes = count === 3 ? FONT_SIZES_3 : FONT_SIZES_4;
+
+  const baseItems = fontSizes.map((fontSize, rank) => ({ rank, fontSize, used: false }));
+  expectedOrder = currentMode === 'asc'
+    ? baseItems.map(i => i.rank)
+    : baseItems.map(i => i.rank).reverse();
+  placedItems = [];
+  optionItems = shuffle(baseItems);
+  while (optionItems.length > 1 && optionItems.every((item, i) => item.rank === expectedOrder[i])) {
+    optionItems = shuffle(baseItems);
+  }
+
+  renderLabels();
+  renderSlots();
+  renderOptions();
+  hearAgain();
+}
+
+function handlePick(item, btn) {
+  if (isLocked || item.used) return;
+  const expectedRank = expectedOrder[placedItems.length];
+  if (item.rank === expectedRank) {
+    item.used = true;
+    placedItems.push(item);
+    btn.classList.add('used');
+    renderSlots();
+
+    if (placedItems.length === expectedOrder.length) {
+      isLocked = true;
+      showFeedback(true);
+      if (mistakeThisRound) mistakes++;
+      roundIdx++;
+      updateProgress(roundIdx, TOTAL_ROUNDS);
+      pendingTimer = setTimeout(() => {
+        hideFeedback();
+        loadRound();
+      }, 950);
+    }
+  } else {
+    mistakeThisRound = true;
+    btn.classList.add('wrong');
+    showFeedback(false);
+    pendingTimer = setTimeout(() => {
+      btn.classList.remove('wrong');
+      hideFeedback();
+    }, 650);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initLanguageSelector();
+  initGame();
+});
+</script>
+</body>
+</html>

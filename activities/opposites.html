@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Opposites 🔄 Kids Fun Learn</title>
+<meta name="description" content="Find the opposite word and picture! Builds vocabulary and critical thinking for ages 4-6 in English, Hindi, and Gujarati."/>
+<meta property="og:title" content="Opposites 🔄 Kids Fun Learn"/>
+<meta property="og:description" content="Find the opposite word and picture! Fun vocabulary game for ages 4-6."/>
+<meta property="og:type" content="website"/>
+<meta name="theme-color" content="#FFD700"/>
+<link rel="stylesheet" href="../css/style.css"/>
+<style>
+  .opp-arena {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 8px 16px 24px;
+    text-align: center;
+  }
+
+  .opp-prompt-card {
+    background: #fff;
+    border: 4px solid #EC407A;
+    border-radius: 26px;
+    padding: 20px 28px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 170px;
+    box-shadow: 0 8px 24px rgba(236, 64, 122, 0.16);
+  }
+  .opp-prompt-emoji { font-size: clamp(3.6rem, 12vw, 4.8rem); line-height: 1; }
+  .opp-prompt-word {
+    font-size: clamp(1.3rem, 4.5vw, 1.7rem);
+    font-weight: 900;
+    color: #AD1457;
+  }
+
+  .options-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px auto 14px;
+  }
+  .options-divider::before,
+  .options-divider::after {
+    content: '';
+    flex: 1;
+    height: 3px;
+    background: repeating-linear-gradient(90deg, #EC407A 0 8px, transparent 8px 14px);
+    border-radius: 3px;
+  }
+  .options-divider-label {
+    background: #C2185B;
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 800;
+    padding: 4px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .opp-choices {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    padding: 14px;
+    background: #FCE4EC;
+    border: 3px dashed #F06292;
+    border-radius: 24px;
+  }
+
+  .opp-btn {
+    background: #fff;
+    border: 3px solid #F48FB1;
+    border-radius: 18px;
+    padding: 14px 10px;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: transform 0.15s, border-color 0.2s, background 0.2s;
+  }
+  .opp-btn:hover { transform: scale(1.05); border-color: #C2185B; }
+  .opp-btn:active { transform: scale(0.96); }
+  .opp-btn .opp-emoji { font-size: 2.6rem; line-height: 1; }
+  .opp-btn .opp-word { font-size: 1rem; font-weight: 800; color: #444; }
+  .opp-btn.correct {
+    border-color: #4CAF50;
+    background: #E8F5E9;
+    animation: pulse-correct 0.45s;
+  }
+  .opp-btn.wrong {
+    border-color: #F44336;
+    background: #FFEBEE;
+    animation: shake 0.45s;
+  }
+  .opp-btn:disabled { cursor: default; }
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+<header class="activity-header">
+  <button class="back-btn" onclick="goHome()" aria-label="Go Home">🏠</button>
+  <h1>🔄 Opposites</h1>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill"></div></div>
+  <span class="score-display" id="score-display">0/5</span>
+</header>
+
+<div id="langSelector" class="language-selector">
+  <button class="lang-btn" data-lang="en">🇬🇧 En</button>
+  <button class="lang-btn" data-lang="hi">🇮🇳 हि</button>
+  <button class="lang-btn" data-lang="gu">🇮🇳 ગુ</button>
+</div>
+
+<div id="game-area">
+  <div class="question-area">
+    <p class="question-text" id="question-text">Find the opposite!</p>
+    <button class="hear-btn" onclick="hearAgain()" aria-label="Listen">🔊</button>
+  </div>
+
+  <div id="feedback-banner" class="feedback-banner"></div>
+
+  <div class="opp-arena">
+    <div class="opp-prompt-card" id="opp-prompt-card">
+      <span class="opp-prompt-emoji" id="opp-prompt-emoji">🔥</span>
+      <span class="opp-prompt-word" id="opp-prompt-word">Hot</span>
+    </div>
+
+    <div class="options-divider" role="separator">
+      <span class="options-divider-label" id="divider-label">👇 Pick the opposite!</span>
+    </div>
+
+    <div class="opp-choices" id="opp-choices"></div>
+  </div>
+</div>
+
+<div id="completion-screen" class="completion-screen">
+  <div class="completion-stars" id="completion-stars"></div>
+  <div class="completion-title" id="completion-title"></div>
+  <div class="completion-score" id="completion-score"></div>
+  <div class="completion-best" id="completion-best"></div>
+  <button class="play-again-btn" onclick="initGame()">🔄 Play Again</button>
+</div>
+
+<script src="../js/common.js"></script>
+<script>
+const OPPOSITE_PAIRS = [
+  [{emoji:'🔥', en:'Hot', hi:'गर्म', gu:'ગરમ'}, {emoji:'🧊', en:'Cold', hi:'ठंडा', gu:'ઠંડુ'}],
+  [{emoji:'🐘', en:'Big', hi:'बड़ा', gu:'મોટું'}, {emoji:'🐜', en:'Small', hi:'छोटा', gu:'નાનું'}],
+  [{emoji:'☀️', en:'Day', hi:'दिन', gu:'દિવસ'}, {emoji:'🌙', en:'Night', hi:'रात', gu:'રાત'}],
+  [{emoji:'😊', en:'Happy', hi:'खुश', gu:'ખુશ'}, {emoji:'😢', en:'Sad', hi:'उदास', gu:'ઉદાસ'}],
+  [{emoji:'🐇', en:'Fast', hi:'तेज़', gu:'ઝડપી'}, {emoji:'🐢', en:'Slow', hi:'धीमा', gu:'ધીમું'}],
+  [{emoji:'⬆️', en:'Up', hi:'ऊपर', gu:'ઉપર'}, {emoji:'⬇️', en:'Down', hi:'नीचे', gu:'નીચે'}],
+  [{emoji:'📖', en:'Open', hi:'खुला', gu:'ખુલ્લું'}, {emoji:'📕', en:'Closed', hi:'बंद', gu:'બંધ'}],
+  [{emoji:'🍯', en:'Sweet', hi:'मीठा', gu:'મીઠું'}, {emoji:'🍋', en:'Sour', hi:'खट्टा', gu:'ખાટું'}],
+  [{emoji:'✨', en:'Clean', hi:'साफ़', gu:'સાફ'}, {emoji:'🧦', en:'Dirty', hi:'गंदा', gu:'ગંદુ'}],
+  [{emoji:'🦒', en:'Tall', hi:'लंबा', gu:'ઊંચું'}, {emoji:'🐭', en:'Short', hi:'छोटा', gu:'નીચું'}],
+  [{emoji:'😄', en:'Laugh', hi:'हँसना', gu:'હસવું'}, {emoji:'😭', en:'Cry', hi:'रोना', gu:'રડવું'}],
+  [{emoji:'🌧️', en:'Wet', hi:'गीला', gu:'ભીનું'}, {emoji:'🏜️', en:'Dry', hi:'सूखा', gu:'સૂકું'}]
+];
+
+const PROMPT_BASE = {
+  en: 'Find the opposite of:',
+  hi: 'इसका उल्टा क्या है?',
+  gu: 'આનું વિરોધી શું છે?'
+};
+
+const TOTAL_ROUNDS = 5;
+let rounds = [];
+let roundIdx = 0;
+let mistakes = 0;
+let mistakeThisRound = false;
+let currentChoices = [];
+let isLocked = false;
+let pendingTimer = null;
+
+function getPromptSpeech(promptItem) {
+  return {
+    en: `What is the opposite of ${promptItem.en}?`,
+    hi: `${promptItem.hi} का उल्टा क्या है?`,
+    gu: `${promptItem.gu} નું વિરોધી શું છે?`
+  };
+}
+
+function renderRound() {
+  const round = rounds[roundIdx];
+  document.getElementById('question-text').textContent = t(PROMPT_BASE);
+  document.getElementById('divider-label').textContent = t({
+    en: '👇 Pick the opposite!',
+    hi: '👇 उल्टा शब्द चुनो!',
+    gu: '👇 વિરોધી પસંદ કરો!'
+  });
+  document.getElementById('opp-prompt-emoji').textContent = round.prompt.emoji;
+  document.getElementById('opp-prompt-word').textContent = t(round.prompt);
+
+  const grid = document.getElementById('opp-choices');
+  grid.innerHTML = '';
+  currentChoices.forEach(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'opp-btn';
+    btn.innerHTML = `<span class="opp-emoji">${item.emoji}</span><span class="opp-word">${t(item)}</span>`;
+    btn.addEventListener('click', () => handleChoice(item, btn));
+    grid.appendChild(btn);
+  });
+}
+
+function hearAgain() {
+  const round = rounds[roundIdx];
+  if (round) speak(getPromptSpeech(round.prompt));
+}
+
+function onLanguageChange() {
+  if (roundIdx < TOTAL_ROUNDS) {
+    renderRound();
+    hearAgain();
+  }
+}
+
+function initGame() {
+  if (pendingTimer) { clearTimeout(pendingTimer); pendingTimer = null; }
+  document.getElementById('completion-screen').classList.remove('show');
+  const gameArea = document.getElementById('game-area');
+  gameArea.classList.remove('hidden');
+  gameArea.style.filter = '';
+  hideFeedback();
+
+  const chosen = shuffle(OPPOSITE_PAIRS).slice(0, TOTAL_ROUNDS);
+  rounds = chosen.map(pair => {
+    const flip = Math.random() < 0.5;
+    return flip
+      ? { prompt: pair[0], answer: pair[1] }
+      : { prompt: pair[1], answer: pair[0] };
+  });
+  roundIdx = 0;
+  mistakes = 0;
+  isLocked = false;
+  updateProgress(0, TOTAL_ROUNDS);
+  loadRound();
+}
+
+function loadRound() {
+  if (roundIdx >= TOTAL_ROUNDS) {
+    showCompletion('opposites', mistakes, TOTAL_ROUNDS);
+    return;
+  }
+  isLocked = false;
+  mistakeThisRound = false;
+  const round = rounds[roundIdx];
+  const allItems = OPPOSITE_PAIRS.flat().filter(
+    it => it.en !== round.prompt.en && it.en !== round.answer.en
+  );
+  const distractors = shuffle(allItems).slice(0, 3);
+  currentChoices = shuffle([round.answer, ...distractors]);
+  renderRound();
+  hearAgain();
+}
+
+function handleChoice(item, btn) {
+  if (isLocked) return;
+  const round = rounds[roundIdx];
+  if (item.en === round.answer.en) {
+    isLocked = true;
+    btn.classList.add('correct');
+    document.querySelectorAll('.opp-btn').forEach(b => b.disabled = true);
+    showFeedback(true);
+    speak({
+      en: `${round.prompt.en} and ${round.answer.en}!`,
+      hi: `${round.prompt.hi} और ${round.answer.hi}!`,
+      gu: `${round.prompt.gu} અને ${round.answer.gu}!`
+    });
+    if (mistakeThisRound) mistakes++;
+    roundIdx++;
+    updateProgress(roundIdx, TOTAL_ROUNDS);
+    pendingTimer = setTimeout(() => {
+      hideFeedback();
+      loadRound();
+    }, 1050);
+  } else {
+    mistakeThisRound = true;
+    btn.classList.add('wrong');
+    showFeedback(false);
+    pendingTimer = setTimeout(() => {
+      btn.classList.remove('wrong');
+      hideFeedback();
+    }, 650);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initLanguageSelector();
+  initGame();
+});
+</script>
+</body>
+</html>

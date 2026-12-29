@@ -715,6 +715,9 @@ p  { font-size: clamp(1rem, 2.5vw, 1.3rem); }
 .card-shadowmatch     { border-color: #546E7A; background: #ECEFF1; }
 .card-tracing         { border-color: #43A047; background: #E8F5E9; }
 .card-blockbuilder    { border-color: #F4511E; background: #FBE9E7; }
+.card-sizeorder       { border-color: #00897B; background: #E0F2F1; }
+.card-clockgame       { border-color: #3F51B5; background: #E8EAF6; }
+.card-opposites       { border-color: #EC407A; background: #FCE4EC; }
 
 /* ===== New Category Headers ===== */
 .cat-phonics { background: linear-gradient(135deg, #1E88E5, #0D47A1); }

@@ -42,9 +42,53 @@
       gap: 10px;
       justify-content: center;
       padding: 16px;
-      max-width: 480px;
+      max-width: 500px;
       margin: 0 auto;
-      min-height: 160px;
+      min-height: 140px;
+      background: #fff;
+      border: 3px solid #EDE7F6;
+      border-radius: 24px;
+      box-shadow: 0 4px 16px rgba(123, 31, 162, 0.08);
+    }
+
+    .choices-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 500px;
+      margin: 18px auto 12px;
+      padding: 0 8px;
+    }
+    .choices-divider::before,
+    .choices-divider::after {
+      content: '';
+      flex: 1;
+      height: 3px;
+      background: repeating-linear-gradient(
+        90deg,
+        #9C27B0 0 8px,
+        transparent 8px 14px
+      );
+      border-radius: 3px;
+    }
+    .choices-divider-label {
+      background: #7B1FA2;
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(123, 31, 162, 0.25);
+    }
+
+    .choices-section {
+      max-width: 500px;
+      margin: 0 auto 16px;
+      padding: 12px 10px;
+      background: #F3E5F5;
+      border: 3px dashed #BA68C8;
+      border-radius: 24px;
     }
 
     .choices-row {
@@ -52,13 +96,12 @@
       flex-wrap: wrap;
       gap: 10px;
       justify-content: center;
-      padding: 12px 16px;
-      max-width: 480px;
+      padding: 4px;
       margin: 0 auto;
     }
     .choice-btn {
       background: #fff;
-      border: 3px solid #ddd;
+      border: 3px solid #CE93D8;
       border-radius: 16px;
       padding: 10px 16px;
       cursor: pointer;
@@ -69,6 +112,7 @@
       min-width: 90px;
       transition: transform .15s, border-color .15s;
       font-family: inherit;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
     }
     .choice-btn:hover { transform: scale(1.1); border-color: #9C27B0; }
     .choice-btn:active { transform: scale(0.95); }
@@ -152,23 +196,27 @@
       <div class="countdown-text" id="countdown-text"></div>
       <div class="countdown-bar"><div class="countdown-fill" id="countdown-fill"></div></div>
     </div>
-    <div id="choices-row" class="choices-row" style="display:none"></div>
+    <div id="choices-divider" class="choices-divider" style="display:none" role="separator" aria-hidden="false">
+      <span class="choices-divider-label" id="choices-divider-label">👇 Pick the missing one!</span>
+    </div>
+    <div id="choices-section" class="choices-section" style="display:none">
+      <div id="choices-row" class="choices-row"></div>
+    </div>
   </div>
 
-  <div id="completion-screen" class="completion-screen hidden">
+  <div id="completion-screen" class="completion-screen">
     <div class="completion-content">
       <div id="completion-stars" class="completion-stars"></div>
       <div id="completion-title" class="completion-title"></div>
       <div id="completion-score"></div>
       <div id="completion-best"></div>
       <div class="completion-buttons">
-        <button onclick="restartGame()" class="btn-primary">🔄 Play Again</button>
-        <button onclick="goHome()" aria-label="Go Home" class="btn-secondary">🏠 Home</button>
+        <button onclick="restartGame()" class="play-again-btn">🔄 Play Again</button>
       </div>
     </div>
   </div>
 
-  <div id="feedback-banner"></div>
+  <div id="feedback-banner" class="feedback-banner"></div>
 
   <script src="../js/common.js"></script>
   <script>
@@ -177,17 +225,17 @@
       { key:'elephant',  emoji:'🐘', en:'Elephant',  hi:'हाथी',       gu:'હાથી' },
       { key:'peacock',   emoji:'🦚', en:'Peacock',   hi:'मोर',        gu:'મોર' },
       { key:'tiger',     emoji:'🐯', en:'Tiger',     hi:'बाघ',        gu:'વાઘ' },
-      { key:'butterfly', emoji:'🦋', en:'Butterfly', hi:'तितली',      gu:'પतंगिયું' },
+      { key:'butterfly', emoji:'🦋', en:'Butterfly', hi:'तितली',      gu:'પતંગિયું' },
       { key:'frog',      emoji:'🐸', en:'Frog',      hi:'मेंढक',      gu:'દેડકો' },
-      { key:'mango',     emoji:'🥭', en:'Mango',     hi:'आम',         gu:'કेरी' },
-      { key:'banana',    emoji:'🍌', en:'Banana',    hi:'केला',       gu:'કेળું' },
-      { key:'apple',     emoji:'🍎', en:'Apple',     hi:'सेब',        gu:'સफरजन' },
-      { key:'coconut',   emoji:'🥥', en:'Coconut',   hi:'नारियल',     gu:'નाળियेर' },
-      { key:'diya',      emoji:'🪔', en:'Diya',      hi:'दिया',       gu:'દीवो' },
-      { key:'cricket',   emoji:'🏏', en:'Cricket',   hi:'क्रिकेट',   gu:'ક्रिकेट' },
-      { key:'flower',    emoji:'🌺', en:'Flower',    hi:'फूल',        gu:'ફूल' },
-      { key:'fireworks', emoji:'🎆', en:'Fireworks', hi:'आतिशबाजी',  gu:'ફटाकडा' },
-      { key:'star',      emoji:'⭐', en:'Star',       hi:'तारा',       gu:'તारो' },
+      { key:'mango',     emoji:'🥭', en:'Mango',     hi:'आम',         gu:'કેરી' },
+      { key:'banana',    emoji:'🍌', en:'Banana',    hi:'केला',       gu:'કેળું' },
+      { key:'apple',     emoji:'🍎', en:'Apple',     hi:'सेब',        gu:'સફરજન' },
+      { key:'coconut',   emoji:'🥥', en:'Coconut',   hi:'नारियल',     gu:'નાળિયેર' },
+      { key:'diya',      emoji:'🪔', en:'Diya',      hi:'दिया',       gu:'દીવો' },
+      { key:'cricket',   emoji:'🏏', en:'Cricket',   hi:'क्रिकेट',    gu:'ક્રિકેટ' },
+      { key:'flower',    emoji:'🌺', en:'Flower',    hi:'फूल',        gu:'ફૂલ' },
+      { key:'fireworks', emoji:'🎆', en:'Fireworks', hi:'आतिशबाजी',   gu:'ફટાકડા' },
+      { key:'star',      emoji:'⭐', en:'Star',       hi:'तारा',       gu:'તારો' },
     ];
 
     let round = 0;
@@ -219,13 +267,20 @@
     }
 
     function renderPhaseLabel() {
-      const lang = getCurrentLanguage();
       const phaseEl = document.getElementById('phase-label');
       const roundEl = document.getElementById('round-label');
+      const dividerLabelEl = document.getElementById('choices-divider-label');
       if (phase === 1) {
         phaseEl.textContent = t({en:'Remember! 👀', hi:'याद करो! 👀', gu:'યાદ કરો! 👀'});
       } else {
         phaseEl.textContent = t({en:"What's missing? ❓", hi:'क्या गायब है? ❓', gu:'શું ગાયબ છે? ❓'});
+      }
+      if (dividerLabelEl) {
+        dividerLabelEl.textContent = t({
+          en:'👇 Pick the missing one!',
+          hi:'👇 गायब चीज़ चुनो!',
+          gu:'👇 ગાયબ વસ્તુ પસંદ કરો!'
+        });
       }
       roundEl.textContent = t({en:`Round ${round+1} of ${TOTAL_ROUNDS}`, hi:`राउंड ${round+1} / ${TOTAL_ROUNDS}`, gu:`રાઉન્ડ ${round+1} / ${TOTAL_ROUNDS}`});
     }
@@ -260,8 +315,11 @@
     }
 
     function renderChoices() {
+      const divider = document.getElementById('choices-divider');
+      const section = document.getElementById('choices-section');
       const row = document.getElementById('choices-row');
-      row.style.display = 'flex';
+      if (divider) divider.style.display = 'flex';
+      if (section) section.style.display = 'block';
       row.innerHTML = '';
       const target = missingItems[missingIndex];
       const choices = generateChoices(target);
@@ -311,17 +369,11 @@
             renderChoices();
             speak({en:"What's missing?", hi:'क्या गायब है?', gu:'શું ગાયબ છે?'});
           } else {
-            if (!mistakeThisRound) {
-            } else {
-              mistakes++;
-            }
             advanceRound();
           }
         }, 1200);
       } else {
-        if (!mistakeThisRound) {
-          mistakeThisRound = true;
-        }
+        mistakeThisRound = true;
         btn.classList.add('wrong-choice');
         showFeedback(false);
         speak({en:'Think again!', hi:'फिर सोचो!', gu:'ફરી વિચારો!'});
@@ -360,7 +412,8 @@
       currentItems = shuffled.slice(0, itemCount);
       missingItems = shuffle([...currentItems]).slice(0, missingCount);
 
-      document.getElementById('choices-row').style.display = 'none';
+      document.getElementById('choices-divider').style.display = 'none';
+      document.getElementById('choices-section').style.display = 'none';
       document.getElementById('choices-row').innerHTML = '';
       document.getElementById('countdown-bar-wrap').style.display = 'block';
 
@@ -405,7 +458,6 @@
     }
 
     function endGame() {
-      saveBestScore('whats-missing', mistakes);
       showCompletion('whats-missing', mistakes, TOTAL_ROUNDS);
     }
 
@@ -420,8 +472,10 @@
       answerLocked = false;
 
       const cs = document.getElementById('completion-screen');
-      cs.classList.add('hidden');
-      document.getElementById('game-area').style.display = '';
+      cs.classList.remove('show');
+      const gameArea = document.getElementById('game-area');
+      gameArea.style.display = '';
+      gameArea.style.filter = '';
 
       updateProgress(0, TOTAL_ROUNDS);
       document.getElementById('score-display').textContent = '';

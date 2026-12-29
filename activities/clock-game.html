@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tell the Time 🕰️ Kids Fun Learn</title>
+<meta name="description" content="Read an analog clock and pick the matching time. A fun time-telling game for kids aged 5-6 with voice support!"/>
+<meta property="og:title" content="Tell the Time 🕰️ Kids Fun Learn"/>
+<meta property="og:description" content="Read an analog clock and pick the matching time. A fun time-telling game for kids aged 5-6."/>
+<meta property="og:type" content="website"/>
+<meta name="theme-color" content="#FFD700"/>
+<link rel="stylesheet" href="../css/style.css"/>
+<style>
+  .clock-arena {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 8px 16px 24px;
+    text-align: center;
+  }
+
+  .round-meta {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #5C6BC0;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .clock-card {
+    background: #fff;
+    border: 4px solid #C5CAE9;
+    border-radius: 24px;
+    padding: 12px 16px;
+    box-shadow: 0 8px 24px rgba(63, 81, 181, 0.14);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .clock-svg {
+    width: clamp(165px, 44vw, 210px);
+    height: clamp(165px, 44vw, 210px);
+    display: block;
+  }
+
+  .clock-legend {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #555;
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    vertical-align: middle;
+    margin-right: 4px;
+  }
+
+  .options-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px auto 12px;
+  }
+  .options-divider::before,
+  .options-divider::after {
+    content: '';
+    flex: 1;
+    height: 3px;
+    background: repeating-linear-gradient(90deg, #3F51B5 0 8px, transparent 8px 14px);
+    border-radius: 3px;
+  }
+  .options-divider-label {
+    background: #3F51B5;
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 800;
+    padding: 4px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .time-choices {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    background: #E8EAF6;
+    border: 3px dashed #7986CB;
+    border-radius: 24px;
+    padding: 14px;
+  }
+
+  .time-btn {
+    background: #fff;
+    border: 3px solid #9FA8DA;
+    border-radius: 18px;
+    padding: 14px 12px;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: transform 0.15s, border-color 0.2s, background 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .time-btn:hover { transform: scale(1.05); border-color: #3F51B5; }
+  .time-btn:active { transform: scale(0.96); }
+  .time-btn .time-digits {
+    font-size: clamp(1.4rem, 5vw, 1.9rem);
+    font-weight: 900;
+    color: #1A237E;
+    line-height: 1.1;
+  }
+  .time-btn .time-words {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #555;
+  }
+  .time-btn.correct {
+    background: #E8F5E9;
+    border-color: #4CAF50;
+    animation: pulse-correct 0.45s;
+  }
+  .time-btn.wrong {
+    background: #FFEBEE;
+    border-color: #F44336;
+    animation: shake 0.45s;
+  }
+  .time-btn:disabled { cursor: default; }
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+<header class="activity-header">
+  <button class="back-btn" onclick="goHome()" aria-label="Go Home">🏠</button>
+  <h1>🕰️ Tell the Time</h1>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill"></div></div>
+  <span class="score-display" id="score-display">0/5</span>
+</header>
+
+<div id="langSelector" class="language-selector">
+  <button class="lang-btn" data-lang="en">🇬🇧 En</button>
+  <button class="lang-btn" data-lang="hi">🇮🇳 हि</button>
+  <button class="lang-btn" data-lang="gu">🇮🇳 ગુ</button>
+</div>
+
+<div id="game-area">
+  <div class="question-area">
+    <p class="question-text" id="question-text">What time is it?</p>
+    <button class="hear-btn" onclick="hearAgain()" aria-label="Listen">🔊</button>
+  </div>
+
+  <div id="feedback-banner" class="feedback-banner"></div>
+
+  <div class="clock-arena">
+    <div class="round-meta" id="round-meta"></div>
+
+    <div class="clock-card">
+      <svg id="clock-svg" class="clock-svg" viewBox="0 0 220 220" role="img" aria-label="Analog clock"></svg>
+      <div class="clock-legend">
+        <span><span class="legend-dot" style="background:#1E88E5"></span><span id="lbl-hour">Hour</span></span>
+        <span><span class="legend-dot" style="background:#E53935"></span><span id="lbl-min">Minute</span></span>
+      </div>
+    </div>
+
+    <div class="options-divider" role="separator">
+      <span class="options-divider-label" id="divider-label">👇 Pick the matching time</span>
+    </div>
+
+    <div class="time-choices" id="time-choices"></div>
+  </div>
+</div>
+
+<div id="completion-screen" class="completion-screen">
+  <div class="completion-stars" id="completion-stars"></div>
+  <div class="completion-title" id="completion-title"></div>
+  <div class="completion-score" id="completion-score"></div>
+  <div class="completion-best" id="completion-best"></div>
+  <button class="play-again-btn" onclick="initGame()">🔄 Play Again</button>
+</div>
+
+<script src="../js/common.js"></script>
+<script>
+const PROMPT = {
+  en: 'What time is it?',
+  hi: 'कितने बजे हैं?',
+  gu: 'કેટલા વાગ્યા છે?'
+};
+
+const HOUR_TIMES = [
+  { h: 1, m: 0 }, { h: 2, m: 0 }, { h: 3, m: 0 }, { h: 4, m: 0 },
+  { h: 5, m: 0 }, { h: 7, m: 0 }, { h: 9, m: 0 }, { h: 12, m: 0 }
+];
+const HALF_TIMES = [
+  { h: 1, m: 30 }, { h: 2, m: 30 }, { h: 4, m: 30 }, { h: 6, m: 30 },
+  { h: 8, m: 30 }, { h: 10, m: 30 }
+];
+
+const TOTAL_ROUNDS = 5;
+let rounds = [];
+let roundIdx = 0;
+let mistakes = 0;
+let currentChoices = [];
+let mistakeThisRound = false;
+let isLocked = false;
+let pendingTimer = null;
+
+function formatDigits(time) {
+  return `${time.h}:${time.m === 0 ? '00' : '30'}`;
+}
+
+function formatWords(time) {
+  if (time.m === 0) {
+    return {
+      en: `${time.h} o'clock`,
+      hi: `${time.h} बजे`,
+      gu: `${time.h} વાગ્યા`
+    };
+  }
+  return {
+    en: `Half past ${time.h}`,
+    hi: `${time.h} बजकर 30 मिनट`,
+    gu: `${time.h} અને અડધો`
+  };
+}
+
+function drawClock(h, m) {
+  const svg = document.getElementById('clock-svg');
+  const cx = 110, cy = 110, r = 96;
+  let markup = `
+    <circle cx="${cx}" cy="${cy}" r="${r + 6}" fill="#3F51B5"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFFDE7" stroke="#FFD54F" stroke-width="4"/>
+  `;
+
+  for (let i = 1; i <= 12; i++) {
+    const angle = (i * 30 - 90) * Math.PI / 180;
+    const x1 = cx + Math.cos(angle) * (r - 8);
+    const y1 = cy + Math.sin(angle) * (r - 8);
+    const x2 = cx + Math.cos(angle) * (r - 2);
+    const y2 = cy + Math.sin(angle) * (r - 2);
+    markup += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#5C6BC0" stroke-width="3" stroke-linecap="round"/>`;
+
+    const nx = cx + Math.cos(angle) * (r - 22);
+    const ny = cy + Math.sin(angle) * (r - 22) + 6;
+    markup += `<text x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" text-anchor="middle" font-size="18" font-weight="900" fill="#1A237E" font-family="inherit">${i}</text>`;
+  }
+
+  const minuteAngle = (m * 6 - 90) * Math.PI / 180;
+  const hourAngle = (((h % 12) + m / 60) * 30 - 90) * Math.PI / 180;
+
+  const hx = cx + Math.cos(hourAngle) * 42;
+  const hy = cy + Math.sin(hourAngle) * 42;
+  const mx = cx + Math.cos(minuteAngle) * 56;
+  const my = cy + Math.sin(minuteAngle) * 56;
+
+  markup += `
+    <line x1="${cx}" y1="${cy}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#1E88E5" stroke-width="8" stroke-linecap="round"/>
+    <line x1="${cx}" y1="${cy}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#E53935" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="${cx}" cy="${cy}" r="7" fill="#3F51B5"/>
+    <circle cx="${cx}" cy="${cy}" r="3" fill="#FFD700"/>
+  `;
+
+  svg.innerHTML = markup;
+  svg.setAttribute('aria-label', `Clock showing ${formatDigits({h, m})}`);
+}
+
+function buildChoices(target) {
+  const pool = [...HOUR_TIMES, ...HALF_TIMES].filter(
+    item => !(item.h === target.h && item.m === target.m)
+  );
+  const distractors = shuffle(pool).slice(0, 3);
+  return shuffle([target, ...distractors]);
+}
+
+function renderStaticLabels() {
+  document.getElementById('question-text').textContent = t(PROMPT);
+  document.getElementById('lbl-hour').textContent = t({en:'Hour', hi:'घंटा', gu:'કલાક'});
+  document.getElementById('lbl-min').textContent = t({en:'Minute', hi:'मिनट', gu:'મિનિટ'});
+  document.getElementById('divider-label').textContent = t({
+    en:'👇 Pick the matching time',
+    hi:'👇 सही समय चुनो',
+    gu:'👇 સાચો સમય પસંદ કરો'
+  });
+  document.getElementById('round-meta').textContent = t({
+    en:`Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} of ${TOTAL_ROUNDS}`,
+    hi:`राउंड ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`,
+    gu:`રાઉન્ડ ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`
+  });
+}
+
+function renderChoices() {
+  const grid = document.getElementById('time-choices');
+  grid.innerHTML = '';
+  currentChoices.forEach(choice => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'time-btn';
+    btn.innerHTML = `<span class="time-digits">${formatDigits(choice)}</span><span class="time-words">${t(formatWords(choice))}</span>`;
+    btn.addEventListener('click', () => handleChoice(choice, btn));
+    grid.appendChild(btn);
+  });
+}
+
+function hearAgain() {
+  speak(PROMPT);
+}
+
+function onLanguageChange() {
+  renderStaticLabels();
+  renderChoices();
+  hearAgain();
+}
+
+function initGame() {
+  if (pendingTimer) { clearTimeout(pendingTimer); pendingTimer = null; }
+  document.getElementById('completion-screen').classList.remove('show');
+  const gameArea = document.getElementById('game-area');
+  gameArea.classList.remove('hidden');
+  gameArea.style.filter = '';
+  hideFeedback();
+
+  rounds = [
+    ...shuffle(HOUR_TIMES).slice(0, 3),
+    ...shuffle(HALF_TIMES).slice(0, 2)
+  ];
+  roundIdx = 0;
+  mistakes = 0;
+  mistakeThisRound = false;
+  isLocked = false;
+  updateProgress(0, TOTAL_ROUNDS);
+  loadRound();
+}
+
+function loadRound() {
+  if (roundIdx >= TOTAL_ROUNDS) {
+    showCompletion('clock-game', mistakes, TOTAL_ROUNDS);
+    return;
+  }
+  isLocked = false;
+  mistakeThisRound = false;
+  const target = rounds[roundIdx];
+  currentChoices = buildChoices(target);
+  renderStaticLabels();
+  drawClock(target.h, target.m);
+  renderChoices();
+  speak(PROMPT);
+}
+
+function handleChoice(choice, btn) {
+  if (isLocked) return;
+  const target = rounds[roundIdx];
+  if (choice.h === target.h && choice.m === target.m) {
+    isLocked = true;
+    btn.classList.add('correct');
+    document.querySelectorAll('.time-btn').forEach(b => b.disabled = true);
+    showFeedback(true);
+    speak(formatWords(target));
+    if (mistakeThisRound) mistakes++;
+    roundIdx++;
+    updateProgress(roundIdx, TOTAL_ROUNDS);
+    pendingTimer = setTimeout(() => {
+      hideFeedback();
+      loadRound();
+    }, 1000);
+  } else {
+    mistakeThisRound = true;
+    btn.classList.add('wrong');
+    showFeedback(false);
+    pendingTimer = setTimeout(() => {
+      btn.classList.remove('wrong');
+      hideFeedback();
+    }, 700);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initLanguageSelector();
+  initGame();
+});
+</script>
+</body>
+</html>
